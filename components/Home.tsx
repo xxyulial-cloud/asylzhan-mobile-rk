@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, ScrollView, TextInput } from 'react-native';
-import { Course } from './CoursesScreen';
+import { ALL_COURSES, Course } from './CoursesScreen';
 
 type HomeProps = {
   onLogout: () => void;
@@ -8,10 +8,19 @@ type HomeProps = {
 };
 
 export default function Home({ onLogout, onSelectCourse }: HomeProps) {
-  const trendingCourses: Course[] = [
-    { id: '1', title: 'Web Фреймворктар және React', teacher: 'А. Есимова', code: 'WBF-22' },
-    { id: '2', title: 'Деректер қорын басқару', teacher: 'М. Қантөреұлы', code: 'DBM-19' },
+  const [selectedCategory, setSelectedCategory] = React.useState<'Барлығы' | Course['category']>('Барлығы');
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const categories: ('Барлығы' | Course['category'])[] = [
+    'Барлығы',
+    'IT және Бағдарламалау',
+    'Инженерия',
+    'Экономика',
   ];
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleCourses = ALL_COURSES.filter((course) =>
+    (selectedCategory === 'Барлығы' || course.category === selectedCategory) &&
+    (!normalizedQuery || `${course.title} ${course.code} ${course.teacher}`.toLowerCase().includes(normalizedQuery))
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -34,6 +43,8 @@ export default function Home({ onLogout, onSelectCourse }: HomeProps) {
             style={styles.searchInput} 
             placeholder="Пәндерді немесе курс іздеу..." 
             placeholderTextColor="#888" 
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
         </View>
 
@@ -42,18 +53,18 @@ export default function Home({ onLogout, onSelectCourse }: HomeProps) {
           <Text style={styles.sectionTitle}>Санаттар</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesContainer}>
-          <TouchableOpacity style={[styles.categoryChip, styles.activeChip]}>
-            <Text style={[styles.chipText, styles.activeChipText]}>Барлығы</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.categoryChip}>
-            <Text style={styles.chipText}>ИТ және Бағдарламалау</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.categoryChip}>
-            <Text style={styles.chipText}>Инженерия</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.categoryChip}>
-            <Text style={styles.chipText}>Экономика</Text>
-          </TouchableOpacity>
+          {categories.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <TouchableOpacity
+                key={category}
+                style={[styles.categoryChip, active && styles.activeChip]}
+                onPress={() => setSelectedCategory(category)}
+              >
+                <Text style={[styles.chipText, active && styles.activeChipText]}>{category}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
 
         {/* Танымал курстар (Trending in University) */}
@@ -61,7 +72,7 @@ export default function Home({ onLogout, onSelectCourse }: HomeProps) {
           <Text style={styles.sectionTitle}>Университеттегі танымал</Text>
         </View>
         
-        {trendingCourses.map((course) => (
+        {visibleCourses.map((course) => (
         <TouchableOpacity key={course.id} style={styles.courseCard} onPress={() => onSelectCourse(course)}>
           <View style={styles.courseImagePlaceholder}>
             <Text style={styles.courseEmoji}>{course.id === '1' ? '💻' : '📊'}</Text>

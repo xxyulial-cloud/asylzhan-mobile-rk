@@ -1,13 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, View, SafeAreaView, ScrollView } from 'react-native';
+import { ALL_COURSES } from './CoursesScreen';
 
 export default function ScheduleScreen() {
-  const courses = [
-    { id: '1', title: 'Web-бағдарламалау фреймворктары', teacher: 'А. Есимова', code: 'WBF-22' },
-    { id: '2', title: 'Деректер қорын басқару', teacher: 'М. Қантөреұлы', code: 'DBM-19' },
-    { id: '3', title: 'Желілік қауіпсіздік негіздері', teacher: 'С. Нұрасыл', code: 'NSC-04' },
-    { id: '4', title: 'Алгоритмдер және деректер құрылымы', teacher: 'Д. Ахметов', code: 'ADS-11' },
-  ];
+  const courses = ALL_COURSES;
 
   return (
     <SafeAreaView style={styles.container}>
