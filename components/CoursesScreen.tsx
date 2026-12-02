@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, SafeAreaView, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { fetchCourses } from './services/api';
 
 export type Course = {
   id: string;
@@ -32,10 +33,36 @@ export default function CoursesScreen({ onSelectCourse }: CoursesScreenProps) {
     'Барлығы',
     'IT және Бағдарламалау',
     'Инженерия',
-    'Экономика',
+    'Экономика', 
   ];
+    const [apiCourses, setApiCourses] = React.useState<Course[]>(ALL_COURSES);
+    const [apiError, setApiError] = React.useState('');
+
+    React.useEffect(() => {
+  let active = true;
+
+  fetchCourses()
+    .then((data) => {
+      if (active) {
+        setApiCourses(data.map((course) => ({
+          ...course,
+          id: String(course.id),
+        })));
+      }
+    })
+    .catch((error: unknown) => {
+      if (active) {
+        setApiError(error instanceof Error ? error.message : 'API қатесі');
+      }
+    });
+
+  return () => {
+    active = false;
+  };
+}, []);
+  
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const courses = ALL_COURSES.filter((course) =>
+  const courses = apiCourses.filter((course) =>
     (selectedCategory === 'Барлығы' || course.category === selectedCategory) &&
     (!normalizedQuery || `${course.title} ${course.code} ${course.teacher}`.toLowerCase().includes(normalizedQuery))
   );
@@ -65,7 +92,8 @@ export default function CoursesScreen({ onSelectCourse }: CoursesScreenProps) {
             );
           })}
         </ScrollView>
-        {courses.length > 0 ? courses.map((course) => (
+        {apiError ? <Text style={{ color: '#c62828', marginBottom: 10 }}>{apiError}</Text> : null}
+        {courses.length > 0 ?  courses.map((course) => (
           <TouchableOpacity key={course.id} style={styles.card} onPress={() => onSelectCourse(course)}>
             <View style={styles.courseText}>
               <Text style={styles.title}>{course.title}</Text>
